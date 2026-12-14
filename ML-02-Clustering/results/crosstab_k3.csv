@@ -1,0 +1,10 @@
+cluster,target,label_0,label_1,label_2
+0,stress,153,182,164
+1,stress,216,206,239
+2,stress,276,268,296
+0,valence,167,150,182
+1,valence,217,224,220
+2,valence,264,290,286
+0,arousal,175,160,164
+1,arousal,215,209,237
+2,arousal,274,285,281
