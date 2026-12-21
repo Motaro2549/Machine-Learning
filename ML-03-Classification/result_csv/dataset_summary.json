@@ -1,0 +1,32 @@
+{
+  "raw_rows": 1222670,
+  "requested_households": 10,
+  "used_households": 10,
+  "window_start": "2013-01-01",
+  "window_end_exclusive": "2014-02-01",
+  "validation_start": "2013-10-07 07:00:00",
+  "test_start": "2013-12-04 15:30:00",
+  "rows": {
+    "train": 130014,
+    "validation": 28010,
+    "test": 26996
+  },
+  "class_counts": {
+    "train": {
+      "Low": 43716,
+      "Medium": 43057,
+      "High": 43241
+    },
+    "validation": {
+      "Low": 7966,
+      "Medium": 7878,
+      "High": 12166
+    },
+    "test": {
+      "Low": 7464,
+      "Medium": 7290,
+      "High": 12242
+    }
+  },
+  "source_sha256": "d43bdc04f50af9711c42917fe257279232ba6a6c0adc55adf6c90899bf6db3d2"
+}
