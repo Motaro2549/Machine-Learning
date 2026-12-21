@@ -1,0 +1,7 @@
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+data_/*
+!data_/README.md
+model/household_thresholds.csv
