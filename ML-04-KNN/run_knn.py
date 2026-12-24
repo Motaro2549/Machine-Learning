@@ -23,9 +23,9 @@ from sklearn.preprocessing import StandardScaler
 
 ROOT = Path(__file__).resolve().parent
 DATA_DIR = ROOT / "data"
-RESULTS_DIR = ROOT / "_evaluation"
+RESULTS_DIR = ROOT / "results"
 PREDICTIONS_DIR = ROOT / "_result"
-FIGURES_DIR = ROOT / "_plot_result"
+FIGURES_DIR = ROOT / "figures"
 DATA_URL = "https://www.kaggle.com/api/v1/datasets/download/uciml/electric-power-consumption-data-set"
 LABELS = ["Low", "Medium", "High"]
 FEATURES = [
