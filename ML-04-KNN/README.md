@@ -59,11 +59,12 @@ ML-04-KNN/
 |-- requirements.txt
 |-- .gitignore
 |-- figures/       # ผังงานและกราฟผลการทดลอง
-|-- results/       # คะแนนและผลทำนายในไฟล์ CSV
+|-- results/       # คะแนนและรายงานการประเมินผล
+|-- _result/       # ผลทำนายชุดทดสอบเทียบค่าจริง
 `-- data/          # ชุดข้อมูลในเครื่อง ซึ่งไม่อัปโหลดขึ้น Git
 ```
 
-ไฟล์ผลลัพธ์ประกอบด้วย `summary.csv`, `k_validation_scores.csv`, `classification_report.csv`, `confusion_matrix.csv` และ `test_predictions.csv`
+คะแนนและรายงานการประเมินอยู่ใน `results/` ส่วนผลทำนายจริงเทียบผลทำนายของชุดทดสอบอยู่ใน `_result/test_predictions.csv`
 
 ## สรุปผลการทดลอง
 
