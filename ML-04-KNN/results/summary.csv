@@ -1,0 +1,2 @@
+best_k,train_hours,validation_hours,test_hours,low_medium_cut_kw,medium_high_cut_kw,test_accuracy,test_macro_precision,test_macro_recall,test_macro_f1
+21,20490,6830,6831,0.3916444444444444,1.4054222222222217,0.7208315034401991,0.7334454335609832,0.7491920822331041,0.7264011291127197
