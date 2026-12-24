@@ -23,8 +23,9 @@ from sklearn.preprocessing import StandardScaler
 
 ROOT = Path(__file__).resolve().parent
 DATA_DIR = ROOT / "data"
-RESULTS_DIR = ROOT / "results"
-FIGURES_DIR = ROOT / "figures"
+RESULTS_DIR = ROOT / "_evaluation"
+PREDICTIONS_DIR = ROOT / "_result"
+FIGURES_DIR = ROOT / "_plot_result"
 DATA_URL = "https://www.kaggle.com/api/v1/datasets/download/uciml/electric-power-consumption-data-set"
 LABELS = ["Low", "Medium", "High"]
 FEATURES = [
@@ -129,10 +130,11 @@ def fit_and_evaluate(hourly: pd.DataFrame) -> dict[str, object]:
     prediction = final_model.predict(test[FEATURES])
 
     RESULTS_DIR.mkdir(exist_ok=True)
+    PREDICTIONS_DIR.mkdir(exist_ok=True)
     FIGURES_DIR.mkdir(exist_ok=True)
     tuning.to_csv(RESULTS_DIR / "k_validation_scores.csv", index=False)
     pd.DataFrame({"actual": y_test, "predicted": prediction}, index=test.index).to_csv(
-        RESULTS_DIR / "test_predictions.csv")
+        PREDICTIONS_DIR / "test_predictions.csv")
     pd.DataFrame(classification_report(y_test, prediction, labels=LABELS,
                                        output_dict=True, zero_division=0)).T.to_csv(
         RESULTS_DIR / "classification_report.csv")
@@ -214,7 +216,7 @@ def main() -> None:
     result = fit_and_evaluate(hourly)
     print("Experiment completed")
     print(pd.Series(result["summary"]).to_string())
-    print(f"Outputs: {RESULTS_DIR} and {FIGURES_DIR}")
+    print(f"Outputs: {RESULTS_DIR}, {PREDICTIONS_DIR}, and {FIGURES_DIR}")
 
 
 if __name__ == "__main__":
