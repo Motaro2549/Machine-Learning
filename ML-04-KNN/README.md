@@ -1,56 +1,56 @@
-# ML-04-KNN: Household Electricity Use Classification
+# ML-04-KNN: การจำแนกการใช้ไฟฟ้าภายในครัวเรือน
 
-This project studies **K-Nearest Neighbors (KNN)** for classifying hourly household electricity use as **Low**, **Medium**, or **High**. It uses the [UCI household electric power consumption dataset on Kaggle](https://www.kaggle.com/datasets/uciml/electric-power-consumption-data-set). Measurements are from one household in France and were recorded once per minute.
+โครงงานนี้ศึกษาการใช้ **K-Nearest Neighbors (KNN)** เพื่อจำแนกระดับการใช้ไฟฟ้ารายชั่วโมงเป็น **ต่ำ (Low)**, **ปานกลาง (Medium)** หรือ **สูง (High)** โดยใช้ [ชุดข้อมูลการใช้ไฟฟ้าภายในครัวเรือนจาก UCI บน Kaggle](https://www.kaggle.com/datasets/uciml/electric-power-consumption-data-set) ข้อมูลมาจากบ้านหนึ่งหลังในประเทศฝรั่งเศสและบันทึกทุก 1 นาที
 
-## Workflow
+## ผังงานการทดลอง
 
-![KNN electricity classification workflow](figures/workflow.png)
+![ผังงานการจำแนกการใช้ไฟฟ้าด้วย KNN](figures/workflow.png)
 
-1. Read the semicolon-separated minute data and parse timestamps; ? and blank cells are treated as missing.
-2. Aggregate measurements into hourly means. Retain an hour when at least 45 active-power readings are present.
-3. Split retained hours in time order: first 60% for training, next 20% for validation, final 20% for testing.
-4. Create three usage classes from the training period's one-third and two-third quantiles of hourly active power.
-5. Use reactive power, voltage, sub-meter readings, and cyclic time features as inputs. Active power defines the class and is excluded from model inputs.
-6. Fit median imputation and standardization on training data only. Compare K = 5, 11, 21, and 31 using validation macro-F1, then select the best K.
-7. Evaluate the selected model once on the later test period and save scores, predictions, and a confusion matrix.
+1. อ่านข้อมูลรายนาทีที่คั่นด้วยเครื่องหมายอัฒภาคและแปลงวันที่กับเวลา โดยถือเครื่องหมาย `?` และช่องว่างเป็นข้อมูลที่หายไป
+2. รวมค่าการวัดเป็นค่าเฉลี่ยรายชั่วโมง และเก็บชั่วโมงที่มีค่า Global_active_power อย่างน้อย 45 นาที
+3. แบ่งข้อมูลตามเวลา: 60% แรกสำหรับฝึกโมเดล, 20% ถัดมาสำหรับตรวจเลือกค่า K และ 20% ท้ายสุดสำหรับทดสอบ
+4. สร้างคลาสการใช้ไฟ 3 ระดับจากควอนไทล์ 1/3 และ 2/3 ของกำลังไฟฟ้ารายชั่วโมงในชุดฝึก
+5. ใช้กำลังไฟฟ้ารีแอกทีฟ แรงดันไฟฟ้า ค่ามิเตอร์ย่อย และคุณลักษณะเวลาแบบวัฏจักรเป็นข้อมูลนำเข้า ส่วนกำลังไฟฟ้าจริงใช้สร้างคลาสและไม่นำเข้าโมเดล
+6. เติมค่าที่หายด้วยมัธยฐานและปรับมาตรฐานโดยเรียนรู้ค่าจากชุดฝึกเท่านั้น ทดลอง K = 5, 11, 21 และ 31 โดยเลือกค่าที่มี macro-F1 สูงสุดบนชุดตรวจสอบ
+7. ประเมินโมเดลที่เลือกหนึ่งครั้งบนชุดทดสอบช่วงเวลาท้าย พร้อมบันทึกคะแนน ค่าทำนาย และ confusion matrix
 
-## Data and method
+## ข้อมูลและวิธีทดลอง
 
-| Item | Description |
+| รายการ | รายละเอียด |
 | --- | --- |
-| Target | Three relative usage bands (Low, Medium, High), defined by training-period terciles of hourly active power (kW) |
-| Inputs | Reactive power, voltage, sub-meter readings 1–3, hour sine/cosine, weekday sine/cosine |
-| Hourly filter | At least 45 observed active-power minute values per hour |
-| Split | Chronological 60% / 20% / 20%; no random shuffle |
-| KNN | Euclidean distance, distance-weighted voting; K selected by validation macro-F1 |
-| Metrics | Accuracy, macro precision, macro recall, macro-F1, per-class scores and confusion matrix |
+| เป้าหมาย | ระดับการใช้ไฟ 3 กลุ่ม (ต่ำ/ปานกลาง/สูง) แบ่งตามควอนไทล์ของกำลังไฟฟ้ารายชั่วโมงในชุดฝึก หน่วย kW |
+| ตัวแปรนำเข้า | กำลังไฟฟ้ารีแอกทีฟ, แรงดันไฟฟ้า, ค่ามิเตอร์ย่อย 1–3, เวลาในวันและวันในสัปดาห์แปลงเป็น sine/cosine |
+| การคัดชั่วโมง | ต้องมีค่ากำลังไฟฟ้าจริงที่วัดได้อย่างน้อย 45 นาทีต่อชั่วโมง |
+| การแบ่งข้อมูล | เรียงตามเวลา 60% / 20% / 20% โดยไม่สุ่มสลับ |
+| KNN | ระยะทาง Euclidean และให้น้ำหนักเพื่อนบ้านตามระยะทาง เลือก K ด้วย validation macro-F1 |
+| ตัวชี้วัด | Accuracy, macro precision, macro recall, macro-F1, คะแนนรายคลาส และ confusion matrix |
 
-The dataset has no user-behavior labels. The three classes are defined for this experiment, so Low and High are relative to this household's training-period power distribution. This is a single-household classification exercise, not identification of a person, appliance, or cause of consumption. It classifies an hour using measurements from that same hour; it does not forecast future consumption.
+ชุดข้อมูลไม่มีป้ายกำกับพฤติกรรมผู้ใช้ โครงงานจึงกำหนดคลาสขึ้นจากการกระจายกำลังไฟของบ้านหลังนี้ในชุดฝึก คำว่า “ต่ำ” และ “สูง” เป็นระดับสัมพัทธ์ของบ้านหลังนี้เท่านั้น งานนี้จำแนกข้อมูลของบ้านหนึ่งหลัง ไม่ได้ระบุตัวบุคคลหรือเครื่องใช้ไฟฟ้า และไม่ได้สรุปสาเหตุของการใช้ไฟ โมเดลจำแนกชั่วโมงจากค่าที่วัดในชั่วโมงเดียวกัน จึงไม่ใช่การพยากรณ์การใช้ไฟในอนาคต
 
-## Run the project
+## วิธีติดตั้งและใช้งาน
 
-Python 3.10 or newer is recommended.
+แนะนำ Python 3.10 ขึ้นไป
 
 ```bash
 python -m venv .venv
 ```
 
-Activate the environment, then install dependencies and run:
+เปิดใช้งาน virtual environment แล้วติดตั้งไลบรารีและรันโปรแกรม:
 
 ```bash
 python -m pip install -r requirements.txt
 python run_knn.py
 ```
 
-On its first run, the script attempts to download the public Kaggle dataset ZIP. If Kaggle does not allow direct download, download the ZIP from the link above and place it in data/, or provide its path:
+เมื่อรันครั้งแรก โปรแกรมจะลองดาวน์โหลดไฟล์ ZIP สาธารณะจาก Kaggle หากดาวน์โหลดโดยตรงไม่ได้ ให้ดาวน์โหลด ZIP จากลิงก์ชุดข้อมูลด้านบนแล้ววางไว้ในโฟลเดอร์ `data/` หรือระบุพาธไฟล์เอง:
 
 ```bash
 python run_knn.py --data path/to/household_power_consumption.zip
 ```
 
-The ZIP should contain household_power_consumption.txt. The dataset is excluded from Git because it is a large third-party file. You can also pass the TXT directly using --data.
+ไฟล์ ZIP ต้องมี `household_power_consumption.txt` อยู่ภายใน สามารถระบุไฟล์ TXT โดยตรงด้วย `--data` ได้เช่นกัน ชุดข้อมูลไม่ได้รวมไว้ใน Git เพราะเป็นไฟล์ภายนอกขนาดใหญ่
 
-## Files
+## โครงสร้างไฟล์
 
 ```text
 ML-04-KNN/
@@ -58,22 +58,22 @@ ML-04-KNN/
 |-- run_knn.py
 |-- requirements.txt
 |-- .gitignore
-|-- figures/       # Workflow and generated charts
-|-- results/       # Generated CSV metrics and predictions
-`-- data/          # Local dataset, ignored by Git
+|-- figures/       # ผังงานและกราฟผลการทดลอง
+|-- results/       # คะแนนและผลทำนายในไฟล์ CSV
+`-- data/          # ชุดข้อมูลในเครื่อง ซึ่งไม่อัปโหลดขึ้น Git
 ```
 
-Generated results include summary.csv, k_validation_scores.csv, classification_report.csv, confusion_matrix.csv, and test_predictions.csv.
+ไฟล์ผลลัพธ์ประกอบด้วย `summary.csv`, `k_validation_scores.csv`, `classification_report.csv`, `confusion_matrix.csv` และ `test_predictions.csv`
 
-## Experiment result
+## สรุปผลการทดลอง
 
-With the dataset used for this run, K = 21 was selected from the validation period. The final model was scored on the 6,831-hour later test period.
+จากข้อมูลที่ใช้ทดลอง เลือก K = 21 ด้วยคะแนนบนชุดตรวจสอบ และประเมินบนชุดทดสอบตามลำดับเวลาจำนวน 6,831 ชั่วโมง
 
-| Test metric | Score |
+| ตัวชี้วัดชุดทดสอบ | ผลลัพธ์ |
 | --- | ---: |
 | Accuracy | 72.08% |
 | Macro precision | 73.34% |
 | Macro recall | 74.92% |
 | Macro-F1 | 72.64% |
 
-The training-derived cut points were 0.392 kW and 1.405 kW. The Medium class was hardest to identify (F1 = 61.31%), suggesting overlap between adjacent usage bands. These scores describe this split and single-household dataset; they should not be generalized to other homes without testing. See results/summary.csv and results/k_validation_scores.csv for recorded values and the K comparison.
+จุดแบ่งคลาสที่คำนวณจากชุดฝึกคือ 0.392 kW และ 1.405 kW คลาสปานกลางจำแนกได้ยากที่สุด (F1 = 61.31%) ซึ่งชี้ว่าการใช้ไฟบางช่วงมีลักษณะทับซ้อนกับคลาสข้างเคียง คะแนนนี้อธิบายผลบนการแบ่งข้อมูลชุดนี้ของบ้านหลังเดียว ไม่ควรนำไปเหมารวมกับบ้านอื่นโดยไม่ทดสอบเพิ่มเติม ดูรายละเอียดและผลเปรียบเทียบค่า K ได้ใน `results/summary.csv` และ `results/k_validation_scores.csv`
